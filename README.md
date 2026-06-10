@@ -69,6 +69,10 @@ Read these standalone, apply them with whatever tooling you already use.
 
 PRs welcome — see `docs/CONTRIBUTING.md`. The most valuable contribution is a **persona file from your own product** that we can include in `examples/` to help others see the pattern in domains beyond furniture.
 
+## MCP server
+
+`mcp/` ships a stdio MCP server that makes the council available in **any** Claude Code session, no skill install or cwd dependence: persona files as resources, `convene-council` / `persona-walkthrough` / `audit-session` as prompts (slash commands), and an append-only falsifiable-prediction ledger as tools — the mechanized calibration loop from `validation/CALIBRATION.md`. It serves data and prompts only; all reasoning runs in the calling session (no LLM API calls). See [`mcp/README.md`](mcp/README.md) for install, registration, and the prompt/tool reference.
+
 ## License
 
 [MIT](LICENSE) — use anywhere, fork anywhere, no attribution required (though appreciated).
