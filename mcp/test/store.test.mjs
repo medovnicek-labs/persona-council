@@ -18,6 +18,7 @@ import {
   getPersona,
   listProducts,
   councilConfigForProduct,
+  splitJourneys,
 } from '../lib/store.mjs';
 
 describe('resolveConfig', () => {
@@ -222,5 +223,47 @@ describe('discovery over a temp store', () => {
     const c = councilConfigForProduct({ home, projectDir }, 'ponkoid');
     assert.ok(c);
     assert.deepEqual(c.routing.prd, ['dusan-carpenter', 'eva-consumer']);
+  });
+});
+
+describe('docs/PERSONAS.md (flywheel persona-journeys format)', () => {
+  let dir;
+  before(() => {
+    dir = mkdtempSync(join(tmpdir(), 'pc-journeys-'));
+    const proj = join(dir, 'bohosluzby');
+    mkdirSync(join(proj, 'docs'), { recursive: true });
+    writeFileSync(join(proj, 'docs', 'PERSONAS.md'), [
+      '# PERSONAS.md — Bohoslužby', '', 'Intro text.', '',
+      '## P1 · Marie — "mše hned" (anchor persona)', '', '- **Trigger:** spontaneous', '',
+      '## P2 · James — tourist, Sunday mass', '', '- **Constraint:** English', '',
+      '## Journey ↔ automation map', '', '| P1 | e2e |', '',
+    ].join('\n'));
+  });
+  after(() => rmSync(dir, { recursive: true, force: true }));
+
+  test('each ## P<n> section becomes one persona; other sections are skipped', () => {
+    const personas = loadPersonas({ home: join(dir, 'nohome'), projectDir: join(dir, 'bohosluzby') });
+    assert.deepEqual(personas.map((p) => p.slug), ['p1-marie', 'p2-james']);
+    const marie = personas[0];
+    assert.equal(marie.product, 'bohosluzby');
+    assert.equal(marie.name, 'Marie');
+    assert.equal(marie.source, 'project');
+    assert.match(marie.content, /Trigger:\*\* spontaneous/);
+    assert.doesNotMatch(marie.content, /James|automation map/);
+  });
+
+  test('also reads the "## P1 — Name · role" heading order', () => {
+    const [p] = splitJourneys('## P1 — Barefoot Watcher (anchor) · narrow-market monitoring · `e2e`\n\nbody\n');
+    assert.equal(p.slug, 'p1-barefoot-watcher-anchor');
+    assert.equal(p.name, 'Barefoot Watcher (anchor)');
+  });
+
+  test('a docs/personas/council/ directory wins over PERSONAS.md', () => {
+    const proj = join(dir, 'bohosluzby');
+    mkdirSync(join(proj, 'docs', 'personas', 'council'), { recursive: true });
+    writeFileSync(join(proj, 'docs', 'personas', 'council', 'eva.md'), '# Eva — consumer\n');
+    const personas = loadPersonas({ home: join(dir, 'nohome'), projectDir: proj });
+    assert.deepEqual(personas.map((p) => p.slug), ['eva']);
+    rmSync(join(proj, 'docs', 'personas'), { recursive: true, force: true });
   });
 });

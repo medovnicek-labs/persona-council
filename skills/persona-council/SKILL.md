@@ -1,6 +1,6 @@
 ---
 name: persona-council
-description: Convene a multi-persona critique council for any feature, PRD, prompt, mockup, or shipped output. Auto-discovers personas from the current project's docs/personas/council/, falls back to bundled examples. Use when the team needs cross-persona pressure-testing, when a stakeholder review feels too friendly and you suspect groupthink, or before declaring a feature done. Includes /persona-council audit mode for insight-quality validation.
+description: Convene a multi-persona critique council for any feature, PRD, prompt, mockup, or shipped output. Auto-discovers personas from the current project's docs/personas/council/ or docs/PERSONAS.md, falls back to bundled examples. Use when the team needs cross-persona pressure-testing, when a stakeholder review feels too friendly and you suspect groupthink, or before declaring a feature done. Includes /persona-council audit mode for insight-quality validation.
 ---
 
 # Persona Council — Universal
@@ -14,9 +14,20 @@ This skill is **portfolio-aware** and **project-agnostic** — it discovers pers
 When invoked, the skill loads personas from the **first** of these paths that contains `*.md` files:
 
 1. `<cwd>/docs/personas/council/*.md` — preferred for repo-rooted projects (e.g., Ponkoid)
-2. `<cwd>/personas/council/*.md` — alt path for monorepos with different layouts
-3. `<cwd>/.persona-council/*.md` — fully opt-in, hides personas from the docs tree
-4. The skill's bundled `examples/<product>/` — fallback for first-time users (with a console warning)
+2. `<cwd>/docs/PERSONAS.md` — the flywheel persona-journeys file; each `## P<n> · Name — role` section is one persona
+3. `<cwd>/personas/council/*.md` — alt path for monorepos with different layouts
+4. `<cwd>/.persona-council/*.md` — fully opt-in, hides personas from the docs tree
+5. The skill's bundled `examples/<product>/` — fallback for first-time users (with a console warning)
+
+No personas at all: build 3–5 from the product's evidence (who arrives, from where, what they do) with `/persona-research`, write them to `docs/PERSONAS.md` marked synthetic, then convene. Do not improvise a council from memory.
+
+## Evidence first (every mode)
+
+- Before any persona speaks, read what the product already knows: its record and `SIGNATURE.md` (what was chosen on purpose), `FOUNDER-CASES.md`, and the last 28 days of events and search data where the project has them (flywheel: `gh workflow run events-export.yml`, `data/aio/gsc/latest.json`, `data/signals/`). Quote numbers with their window and n.
+- A deliberate choice is not a defect. Changing a metric, gate or signature move the product chose on purpose is a taste call for the owner, not a clear fix.
+- Two sources or it is a lead. A finding counts when two independent sources agree (walk-through + events, events + search, walk-through + founder case). Give each finding a confidence (high/medium/low) and its n.
+- Hand-off: per finding a "How might we …?" and a hypothesis — "We believe <change> for <persona> will <outcome>. We'll know when <metric the product already records> moves from <now> to <target> within <days>." No rules for everyone from one person's behaviour.
+- Split the list into clear fixes (the product breaks a persona's own journey; the product's session fixes it test-first) and taste calls (2–3 options with a default for the owner).
 
 A `_council.yaml` in the same directory configures the council. See "Council config" below.
 
@@ -41,6 +52,12 @@ Invocation: `/persona-council` (with the artifact in the conversation), or proac
    - **Unique surfaces** — concerns only one persona raised (often the most valuable signal).
 
 5. **Hand back to the human** with a one-line decision prompt, e.g. "Council is split on X. Pick a direction and I'll proceed."
+
+### Walk-through mode — one persona on the live product
+
+Invocation: `/persona-council walk <url> <persona>`, or the MCP `persona-walkthrough` prompt.
+
+Headless Playwright chromium at 390×844, touch, cold storage. Leave `navigator.webdriver` as it is so the products' analytics drop the visit. Start where that persona's visitors start (top landing pages and referrers from the product's data, not only the home page). Screenshot every state change and every surprise into `<repo>/.tmp/walks/<product>/`; narrate expectation before each action in the persona's voice; abandon where the persona would. Show the screenshots to the owner on one phone-friendly page, not as file paths.
 
 ### Audit mode — validate insight quality
 
@@ -110,4 +127,11 @@ After a real user does something the persona did not predict (positive or negati
 
 ## Repo
 
-This skill ships from [`medovnicek-labs/persona-council`](https://github.com/medovnicek-labs/persona-council). Run `cd ~/.claude/skills/persona-council && git pull` to update. PRs and forks welcome.
+This skill ships from [`medovnicek-labs/persona-council`](https://github.com/medovnicek-labs/persona-council). Install by linking, so the skill and the MCP server read the same checkout:
+
+```bash
+ln -s ~/my-git/persona-council/skills/persona-council ~/.claude/skills/persona-council
+ln -s ~/my-git/persona-council/skills/persona-research ~/.claude/skills/persona-research
+```
+
+`git pull` in the checkout updates both. PRs and forks welcome.
