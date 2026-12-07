@@ -124,6 +124,9 @@ test('prompts/get convene-council inlines persona + anti-sycophancy + record_ses
   assert.match(text, /APPROVE/);
   assert.match(text, /VETO/);
   assert.match(text, /record_session/);
+  assert.match(text, /deliberate choice is not a defect/);
+  assert.match(text, /Two sources or it is a lead/);
+  assert.match(text, /We'll know when/);
 });
 
 test('prompts/get persona-walkthrough mentions the browse daemon and screenshots', async () => {
@@ -135,6 +138,8 @@ test('prompts/get persona-walkthrough mentions the browse daemon and screenshots
   assert.match(text, /browse/);
   assert.match(text, /screenshot/i);
   assert.match(text, /https:\/\/example\.test/);
+  assert.match(text, /390×844/);
+  assert.match(text, /Two sources or it is a lead/);
   assert.match(text, /record_session/);
 });
 

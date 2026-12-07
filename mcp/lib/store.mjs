@@ -161,9 +161,14 @@ export function discoverSources({ home, projectDir }) {
 
   if (projectDir) {
     const dir = join(projectDir, 'docs', 'personas', 'council');
+    const journeys = join(projectDir, 'docs', 'PERSONAS.md');
     if (isDir(dir) && personaFilesIn(dir).length > 0) {
       const config = councilConfigIn(dir);
       sources.push({ product: (config && config.product) || basename(projectDir), dir, source: 'project', config });
+    } else if (existsSync(journeys)) {
+      // Flywheel products keep personas as `## P<n> · Name — role` sections of one file
+      // (flywheel docs/standards/persona-journeys.md).
+      sources.push({ product: basename(projectDir), file: journeys, source: 'project', config: null });
     }
   }
 
@@ -175,9 +180,33 @@ export function discoverSources({ home, projectDir }) {
  * Project personas override example personas on the same product/slug key.
  * Returns array of parsed personas (see parsePersona).
  */
+/** Split a persona-journeys file into its `## P<n> · Name — role` sections. */
+export function splitJourneys(markdown) {
+  const out = [];
+  for (const section of markdown.split(/^(?=## )/m)) {
+    const m = /^##\s+(P\d+)\s*[·:—–.-]\s*([^—·\n]+?)\s*(?:[—·]\s*(.*))?$/m.exec(section);
+    if (!m || section.indexOf(m[0]) !== 0) continue;
+    const name = m[2].trim();
+    out.push({
+      slug: `${m[1]}-${name}`.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/-+$/, ''),
+      name,
+      role: m[3] ? m[3].trim() : null,
+      content: section.trim() + '\n',
+    });
+  }
+  return out;
+}
+
 export function loadPersonas({ home, projectDir }) {
   const byKey = new Map();
   for (const src of discoverSources({ home, projectDir })) {
+    if (src.file) {
+      for (const j of splitJourneys(readFileSync(src.file, 'utf8'))) {
+        const persona = parsePersona(j.content, { slug: j.slug, product: src.product, source: src.source, path: src.file });
+        byKey.set(`${persona.product}/${persona.slug}`, { ...persona, name: j.name, role: j.role });
+      }
+      continue;
+    }
     for (const file of personaFilesIn(src.dir)) {
       const slug = slugify(file);
       const persona = parsePersona(readFileSync(file, 'utf8'), {

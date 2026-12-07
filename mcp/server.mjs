@@ -62,6 +62,30 @@ const ANTI_SYCOPHANCY = `## Anti-sycophancy rules (from validation/INSIGHT_QUALI
 - **Voice:** don't water down a persona. If Dušan would say "podla toho by som to
   nespravil", write that — not "this needs improvement".`;
 
+const EVIDENCE_FIRST = `## Evidence first (before any persona speaks)
+
+- Read what the product already knows: its record and SIGNATURE.md (what was chosen on
+  purpose), FOUNDER-CASES.md (cases with known answers), the last 28 days of product events
+  and search data where the project has them (flywheel: \`gh workflow run events-export.yml\`,
+  \`data/aio/gsc/latest.json\`, \`data/signals/\`). Quote numbers with their window and n.
+- **A deliberate choice is not a defect.** Before calling something wrong (a metric, a
+  gate, a signature move), check whether the product chose it. Changing a deliberate
+  choice is a taste call for the owner, never a "clear fix".
+- **Two sources or it is a lead.** A finding counts when two independent sources agree
+  (walk-through + events, events + search, walk-through + founder case). One source makes
+  it a lead: report it separately and act on nothing. Give each finding a confidence
+  (high/medium/low) and its n.
+
+## Hand-off format
+
+- Per finding: a "How might we …?" and a hypothesis: "We believe <change> for <persona>
+  will <outcome>. We'll know when <metric the product already records> moves from <now>
+  to <target> within <days>."
+- Do not turn one person's behaviour into a rule for everyone. n=1 goes in as a hypothesis.
+- Split the list: **clear fixes** (the product breaks a persona's own journey; hand to the
+  product's session, test first) and **taste calls** (signature, pricing, credits, scope;
+  2–3 options with a default for the owner).`;
+
 function recordSessionInstruction(product, extra = '') {
   return `## When done (required)
 
@@ -159,7 +183,7 @@ server.registerPrompt(
     const personas = personasForProduct(config, product);
     if (personas.length === 0) {
       return userMessage(
-        `No personas found for product "${product}". Read the persona://index resource to see available products/personas, set PERSONA_PROJECT_DIR to a project with docs/personas/council/*.md, or create personas with the /persona-research skill first. Do NOT improvise a council from memory — an ungrounded council is worse than none.`,
+        `No personas found for product "${product}". Read the persona://index resource to see available products/personas, set PERSONA_PROJECT_DIR to a project with docs/PERSONAS.md or docs/personas/council/*.md, or build personas from the product's evidence (who arrives, from where, what they do) with the /persona-research skill and write them to docs/PERSONAS.md first. Do NOT improvise a council from memory — an ungrounded council is worse than none.`,
       );
     }
     const councilConfig = councilConfigForProduct(config, product);
@@ -183,6 +207,8 @@ The persona files below are ground truth. Do not invent traits, soften voices, o
 distinct personas into a wishy-washy composite.
 ${routingNote}
 ${personas.map(personaBlock).join('\n\n')}
+
+${EVIDENCE_FIRST}
 
 ## Protocol
 
@@ -211,7 +237,7 @@ server.registerPrompt(
   'persona-walkthrough',
   {
     title: 'Persona live-product walkthrough',
-    description: 'One persona operates the live product via the gstack browse daemon, on a JTBD-derived mission, with screenshot evidence, a verdict, and falsifiable predictions.',
+    description: 'One persona operates the live product at phone size, arriving the way real visitors arrive, on a JTBD-derived mission, with screenshot evidence, a verdict, and falsifiable predictions.',
     argsSchema: {
       product: z.string().describe('Product name (e.g. "ponkoid").'),
       live_url: z.string().describe('URL of the live product/deployment to walk through.'),
@@ -235,25 +261,31 @@ Mission (JTBD): ${jtbd_mission}
 
 ${personaBlock(p)}
 
-## Method — drive the gstack browse daemon
+## Method — a phone, arriving the way real visitors arrive
 
-1. Use the gstack \`browse\` skill (the long-lived headless browser daemon, driven via
-   Bash commands) for ALL browser control. Do not use a Playwright MCP server. Start the
-   daemon if it isn't running, then navigate to ${live_url}.
-2. Work the mission step by step IN THE PERSONA'S MINDSET:
+1. Drive a headless browser at phone size: Playwright chromium, 390×844, deviceScaleFactor
+   2, touch on (the gstack \`browse\` daemon also works if it is running). Leave
+   \`navigator.webdriver\` as it is: the products' analytics drop automated visits, so the
+   walk-through does not pollute the numbers it is judged against.
+2. Start where this persona's visitors start: the top landing pages and referrers from the
+   product's data (a search landing on a town page is a different first screen from the
+   home page), cold storage, no cookies.
+3. Work the mission step by step IN THE PERSONA'S MINDSET:
    - BEFORE each action, state in the persona's voice what they perceive on the screen
      and what they expect to happen.
-   - Act (click, type, scroll) via browse commands.
+   - Act (tap, type, scroll).
    - **Take a screenshot at every significant state change, and ALWAYS on surprise,
-     confusion, or error.** Screenshots are the evidence — reference each file path in
-     the report next to the step it documents.
-3. Score friction against the persona's own lists: their "What confuses them" and "What
+     confusion, or error**, saved under the project's \`.tmp/walks/<product>/\`.
+     Screenshots are the evidence; reference each file next to the step it documents.
+4. Score friction against the persona's own lists: their "What confuses them" and "What
    they distrust" sections are the heuristics for this walkthrough — not generic
    usability heuristics. Jargon the persona wouldn't parse, trust-violations, and
    missing next steps all count.
-4. Abandon when the persona would abandon (e.g. a consumer leaves after ~60s with no
+5. Abandon when the persona would abandon (e.g. a consumer leaves after ~60s with no
    preview). Abandonment is a finding, not a failure of the walkthrough. Screenshot the
    abandonment point.
+
+${EVIDENCE_FIRST}
 
 ## Report
 

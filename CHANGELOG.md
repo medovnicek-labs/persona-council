@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.3.0 — 2026-12-07
+
+- Reads `docs/PERSONAS.md` (flywheel persona-journeys format): each `## P<n> · Name — role` section is one persona. A `docs/personas/council/` directory still wins.
+- Evidence first in every mode: product data and deliberate choices are read before any persona speaks; a finding needs two independent sources, a confidence and its n.
+- Hand-off as "How might we" plus a hypothesis with a metric the product already records; clear fixes split from taste calls.
+- Walk-throughs run at phone size from the pages real visitors land on, without polluting product analytics.
+- Install by symlink so the skill and the MCP server read one checkout.
+
 ## v0.1.0 — 2026-05-09
 
 Initial public release.
