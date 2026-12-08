@@ -5,7 +5,7 @@ The part of persona-council that could only have come from Pavol. Standard: flyw
 `validation/INSIGHT_QUALITY.md`, `validation/CALIBRATION.md`, `mcp/README.md`,
 `docs/PERSONAS.md` and the product record. Pavol has not reviewed this file yet.
 
-Four things in persona-council go beyond a prompt that role-plays users. They were built between
+Five things in persona-council go beyond a prompt that role-plays users. They were built between
 May and July 2026, before the signature standard, so they are listed as `live` and pending his
 review. Two new moves are proposed below; none of them is built.
 
@@ -37,6 +37,7 @@ review. Two new moves are proposed below; none of them is built.
 | Konflikt pro člověka | The synthesis lists agreement, conflict and concerns only one persona raised, and ends with one decision prompt for the owner | devil's advocate | none | live, pending review |
 | Kniha předpovědí | Every session ends by recording falsifiable predictions; outcomes are added as they arrive; `persona_accuracy` gives correct + 0.5 × partial over resolved, per persona (`mcp/lib/ledger.mjs`, commit 9c652ab) | Popper; Brier (in part) | outcomes recorded per prediction | live, pending review |
 | Pět rozměrů | The audit scores a session 0–10 on Grounding, Thickness, Falsifiability, Actionability and Adversariality: 40+ ship, 25–39 ship with the weakest named, under 25 discard (commit c6e6d52) | Geertz; Popper | audit composite per session | live, pending review |
+| Skutečný, nebo syntetický | Every persona the server lists says whether it is a real person or synthetic, and whether its file carries a `_provenance` block (`detectRealOrSynthetic` in `mcp/lib/store.mjs`, `real_or_synthetic` in `mcp/server.mjs`) | constitution VIII | none | live, pending review |
 | Brierovo skóre | See proposal 1 | Brier | `persona_accuracy` | proposed |
 | Nejdřív ten nejmenší | See proposal 2 | Mishnah Sanhedrin 4:2; Delphi | verdict diversity per session | proposed |
 
@@ -47,7 +48,8 @@ local ledger held four sessions and no recorded outcome.
 
 `record_session` accepts a `confidence` of 0–1 for each prediction, and `accuracy()` ignores it: a
 prediction made at 0.55 and one made at 0.95 count the same when they come true. On 7 Dec the
-ledger held four sessions, no outcome and no due date, so there was no score to read.
+ledger held four sessions, no outcome and no due date, so there was no score to read. The window
+is in the prose of `falsifiable_by` ("in the 28 days after deploy"), where no tool can sort by it.
 
 - **Option A:** keep accuracy as it is. Cost: none.
 - **Option B:** `confidence` becomes required, and `persona_accuracy` returns the Brier score per
@@ -98,4 +100,4 @@ Constitution articles that bind it: VI, VIII.
 | 2026-06-10 | (his own ask) | MCP server v1 with the prediction ledger | commit 9c652ab |
 | 2026-10-25 | gate: soft-launch | KILL → maintain; "lives on as the library the flywheel and council use" | product record |
 | 2026-12-07 | (flywheel persona-journeys standard) | evidence first, two sources per finding, phone walk-throughs | v0.3.0, commit 9075807 |
-| open | proposals 1 and 2, and review of the four live moves | not yet reviewed | this draft |
+| open | proposals 1 and 2, and review of the five live moves | not yet reviewed | this draft |
