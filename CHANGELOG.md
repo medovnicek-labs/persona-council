@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- MCP server: `PERSONA_COUNCIL_HOME` defaults to the checkout the server runs from, not a fixed path.
+- The prediction ledger is kept local (git-ignored); `mcp/README.md` no longer says to commit it.
+
 ## v0.3.0 — 2026-12-07
 
 - Reads `docs/PERSONAS.md` (flywheel persona-journeys format): each `## P<n> · Name — role` section is one persona. A `docs/personas/council/` directory still wins.

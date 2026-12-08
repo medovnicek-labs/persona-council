@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import {
   resolveConfig,
@@ -26,6 +27,9 @@ describe('resolveConfig', () => {
     const c = resolveConfig({});
     assert.equal(c.home, DEFAULT_HOME);
     assert.equal(c.projectDir, null);
+  });
+  test('default home is the checkout the server runs from, not a fixed path', () => {
+    assert.equal(DEFAULT_HOME, fileURLToPath(new URL('../..', import.meta.url)).replace(/\/$/, ''));
   });
   test('reads env overrides', () => {
     const c = resolveConfig({ PERSONA_COUNCIL_HOME: '/x', PERSONA_PROJECT_DIR: '/y' });

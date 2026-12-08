@@ -98,8 +98,8 @@ Weeks after a council, the date in a prediction has passed and real data exists.
   4. The `audit-session` prompt proposes persona-file edits; a human approves them.
 - **Done:** each persona carries an accuracy score from real outcomes.
 - **Watch for:** none of the four sessions of 2026-12-07 has an outcome yet, so this journey
-  has not run on real data; the ledger is git-ignored, while `mcp/README.md` says it is meant
-  to be committed, so the audit trail is one disk.
+  has not run on real data; the ledger is kept local (git-ignored: it quotes private product
+  work and the repo is public), so the audit trail is one disk.
 
 ## P5 · An outside Claude Code user installing it (hypothesis)
 
@@ -113,8 +113,8 @@ A solo builder who read the README and wants a council on their own product.
   3. `/persona-council` on their own artifact.
 - **Done:** their council gives a verdict with a condition they act on.
 - **Watch for:** `./setup` exits with a re-clone hint when the repo is not under
-  `~/.claude/skills/`; the MCP server defaults `PERSONA_COUNCIL_HOME` to
-  `/Users/pavol/my-git/persona-council` (`mcp/lib/store.mjs`), so an outside user must set it.
+  `~/.claude/skills/`. The MCP server's `PERSONA_COUNCIL_HOME` defaults to the checkout it runs
+  from, so a fresh clone needs no setting.
 
 ---
 
@@ -132,4 +132,4 @@ A solo builder who read the README and wants a council on their own product.
 
 - No outcome recorded on any real prediction; P4 is tested only on fixtures.
 - No user outside the studio is known (record, 2026-10-25).
-- The real ledger is git-ignored, against `mcp/README.md`.
+- The real ledger is local by design (git-ignored) and has no backup.

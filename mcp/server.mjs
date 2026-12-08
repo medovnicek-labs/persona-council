@@ -12,7 +12,7 @@
 //   tools      record_session, record_outcome, list_open_predictions, persona_accuracy
 //
 // Env:
-//   PERSONA_COUNCIL_HOME  persona store root (default /Users/pavol/my-git/persona-council)
+//   PERSONA_COUNCIL_HOME  persona store root (default: the checkout this server runs from)
 //   PERSONA_PROJECT_DIR   optional invoking-project root; its docs/personas/council/*.md
 //                         is loaded on top of (and overrides) the bundled examples.
 
