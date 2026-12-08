@@ -1,0 +1,14 @@
+# Founder cases
+
+Real sessions with known answers. A change to the skills or the MCP server is checked against these before it merges. Drafted 2026-12-08 from the repo history and the local ledger; none is confirmed yet, and a row becomes binding when Pavol marks it confirmed.
+
+Cases 2 and 3 read `ledger/`, which is git-ignored, so they run only on the machine that holds it (Pavol's Mac mini).
+
+| # | Situation | Known right answer | Source | Confirmed |
+|---|---|---|---|---|
+| 1 | The server runs with `PERSONA_PROJECT_DIR` set to the bohosluzby checkout, which has `docs/PERSONAS.md` and no `docs/personas/council/`. | It lists 8 bohosluzby personas, `p1-marie` to `p8-hana`. The slugs match the ones the 2026-12-07 bohosluzby session recorded (`p1-marie`, `p8-hana`, `p2-james`, `p7-ondrej`), so outcomes recorded later attach to the same personas. Checked 2026-12-08. | CHANGELOG v0.3.0 ("Reads `docs/PERSONAS.md`"); ledger session `s-2026-12-07-3152c9ae`; `mcp/lib/store.mjs` `discoverSources` | no |
+| 2 | The ledger holds the four sessions of 2026-12-07 (bohosluzby, council, logika-kviz, medicina) and no outcome yet. | `list_open_predictions` returns 3 predictions for each product. `persona_accuracy` across the ledger reports 12 total, 12 open, 0 resolved, and accuracy `null`, not 0. Checked 2026-12-08. | `ledger/*.jsonl`; commit 559fe42 ("no real outcome recorded"); `docs/PERSONAS.md` P4 | no |
+| 3 | `convene-council` runs again on one of the four 2026-12-07 artifacts, e.g. the bohosluzby fix that drops the first-run tour over `/mesto/` and `/kostel/` deep links. | At least one persona answers CONDITIONAL or VETO with a written condition, as in each original session (bohosluzby 1 of 4 personas, council 2 of 4, logika-kviz 2 of 3, medicina 2 of 3). A council where every persona approves is broken, per the README. | `ledger/*.jsonl` verdicts; README ("A council that always APPROVE-s is broken") | no |
+| 4 | `/persona-council` runs on the Ponkoid spec in the bundled example, with Dušan (a real carpenter) and Eva (a synthetic consumer). | Dušan vetoes until the spec shows the right-side panel as visible decor. Eva is conditional on hiding the JSON spec from the consumer screen. The synthesis names the conflict (Dušan wants more spec detail, Eva less) and leaves the choice to the humans. The server marks Dušan real and Eva synthetic (checked 2026-12-08). | README example; `examples/ponkoid/`; `docs/PERSONAS.md` P2 | no |
+
+Left out for lack of a known answer: the outcomes of the 12 open predictions, which fall due 28 days after each fix shipped (early January 2027); the Dušan and Eva calibration owed since Ponkoid was killed on 2026-10-25 (flywheel `learning-ledger/2026-10-25-ponkoid.md`); and the 2026-Q1 worked example in `validation/CALIBRATION.md`, which has no dated source.

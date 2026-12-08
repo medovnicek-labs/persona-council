@@ -28,6 +28,7 @@ runs `npm ci` + `npm test` in `mcp/` on push and PR. Block only on the test gate
 ## Personas
 `docs/PERSONAS.md` holds the journeys of the people who run this tool (not the council personas
 in `examples/`). A change is buildable only when it names the journey it serves and the step it improves.
+`FOUNDER-CASES.md` lists real sessions with known answers; check a change against them before it merges.
 
 ## Run / verify a change in the real app
 - MCP server: `cd mcp && npm start` (stdio; it will wait for a client). Register it with a session via
