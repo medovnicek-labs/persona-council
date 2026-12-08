@@ -25,6 +25,10 @@ cd mcp && npm test      # node --test test/*.test.mjs — currently 55 tests, al
 There is no typecheck or build gate (the server is plain `.mjs`). CI (`.github/workflows/ci.yml`)
 runs `npm ci` + `npm test` in `mcp/` on push and PR. Block only on the test gate.
 
+## Personas
+`docs/PERSONAS.md` holds the journeys of the people who run this tool (not the council personas
+in `examples/`). A change is buildable only when it names the journey it serves and the step it improves.
+
 ## Run / verify a change in the real app
 - MCP server: `cd mcp && npm start` (stdio; it will wait for a client). Register it with a session via
   `claude mcp add --scope user personas -- node "$PWD/mcp/server.mjs"`, then exercise the
