@@ -15,7 +15,7 @@ Node >= 20. Single dependency: `@modelcontextprotocol/sdk` (zod arrives transiti
 ## Register with Claude Code
 
 ```bash
-claude mcp add --scope user personas -- node /Users/pavol/my-git/persona-council/mcp/server.mjs
+claude mcp add --scope user personas -- node "$PWD/mcp/server.mjs"   # run from the repo root
 ```
 
 User scope makes the council invocable from any project — the prompts surface as slash commands (`/mcp__personas__convene-council`, …) in every Claude Code session.
@@ -24,8 +24,8 @@ User scope makes the council invocable from any project — the prompts surface 
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `PERSONA_COUNCIL_HOME` | `/Users/pavol/my-git/persona-council` | Persona store root. Personas are discovered from `examples/<product>/*.md`; the ledger lives at `ledger/<product>.jsonl`. |
-| `PERSONA_PROJECT_DIR` | unset | Optional invoking-project root. Its `docs/personas/council/*.md` is loaded on top of the bundled examples and **overrides** them on the same product/slug. Set it per registration if you want a project's own council, e.g. `claude mcp add --scope project personas --env PERSONA_PROJECT_DIR=$PWD -- node /Users/pavol/my-git/persona-council/mcp/server.mjs`. |
+| `PERSONA_COUNCIL_HOME` | the checkout `server.mjs` runs from | Persona store root. Personas are discovered from `examples/<product>/*.md`; the ledger lives at `ledger/<product>.jsonl`. |
+| `PERSONA_PROJECT_DIR` | unset | Optional invoking-project root. Its `docs/personas/council/*.md` is loaded on top of the bundled examples and **overrides** them on the same product/slug. Set it per registration if you want a project's own council, e.g. `claude mcp add --scope project personas --env PERSONA_PROJECT_DIR=$PWD -- node /path/to/persona-council/mcp/server.mjs`. |
 
 A `_council.yaml` next to the persona files (product name, routing rules) is parsed leniently and folded into the prompts.
 
@@ -70,7 +70,7 @@ Append-only JSONL at `$PERSONA_COUNCIL_HOME/ledger/<product>.jsonl`, two entry s
 {"type":"outcome","prediction_id":"s-…-p1","date":"2026-06-24","observed":"drop-off was 42%","correct":true,"evidence":"PostHog funnel","product":"ponkoid"}
 ```
 
-The ledger directory is created on first write; it is meant to be committed, so git history doubles as the audit trail.
+The ledger directory is created on first write and is kept local: `ledger/` is git-ignored, because entries quote your products' artifacts, predictions and verdicts, and this package repo is public. For history, back the directory up, or point `PERSONA_COUNCIL_HOME` at a store of your own (a private repo with an `examples/` and a `ledger/` directory) and commit there.
 
 ## Development
 
@@ -81,7 +81,7 @@ npm start    # run the server on stdio (for manual poking / MCP inspector)
 
 ## v2 roadmap
 
-- **gbrain mirror** — mirror ledger + accuracy KPIs into gbrain/Supabase so the flywheel console can chart per-persona calibration trends (gbrain is not installed today; v1 stays JSONL-in-git).
+- **gbrain mirror** — mirror ledger + accuracy KPIs into gbrain/Supabase so the flywheel console can chart per-persona calibration trends (gbrain is not installed today; v1 stays local JSONL).
 - **HTTP transport** — remote Streamable-HTTP deployment with bearer auth (the gbrain Path-4 pattern) for cross-machine access.
 - **Vote analytics** — `vote-roadmap` / `prioritize-backlog` prompts collecting in-voice free-text verdicts converted to scores in a separate step (never "rate 1–5"), aggregated across sessions.
 - Automated feedback ingestion (`feedback/` inbox → calibrate prompt), embedding-based drift scoring against behavioral anchors, MCP tasks for long walkthroughs.

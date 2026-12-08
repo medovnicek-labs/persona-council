@@ -14,8 +14,10 @@
 
 import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { join, basename } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-export const DEFAULT_HOME = '/Users/pavol/my-git/persona-council';
+/** The checkout this server runs from (mcp/lib/ → repo root), so a fresh clone works unset. */
+export const DEFAULT_HOME = fileURLToPath(new URL('../..', import.meta.url)).replace(/\/$/, '');
 
 /** Resolve store configuration from an env-like object (defaults to process.env shape). */
 export function resolveConfig(env = {}) {

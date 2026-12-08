@@ -20,7 +20,7 @@ Install the skills into Claude Code's discovery layout (symlinks each `skills/<n
 
 ## Test (TDD required)
 ```bash
-cd mcp && npm test      # node --test test/*.test.mjs — currently 55 tests, all green
+cd mcp && npm test      # node --test test/*.test.mjs — currently 59 tests, all green
 ```
 There is no typecheck or build gate (the server is plain `.mjs`). CI (`.github/workflows/ci.yml`)
 runs `npm ci` + `npm test` in `mcp/` on push and PR. Block only on the test gate.
