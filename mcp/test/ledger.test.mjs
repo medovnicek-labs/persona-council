@@ -269,3 +269,19 @@ describe('getSession', () => {
     assert.equal(getSession(home, 'ponkoid', 'nope'), null);
   });
 });
+
+describe('founder cases', () => {
+  test('founder case: four sessions with 3 predictions each and no outcome report 12 open, accuracy null', () => {
+    for (const product of ['bohosluzby', 'council', 'logika-kviz', 'medicina']) {
+      recordSession(home, makeSession({
+        id: `s-${product}`,
+        product,
+        predictions: [1, 2, 3].map((n) => ({ id: `${product}-p${n}`, persona: 'eva-consumer', statement: `s${n}`, falsifiable_by: 'f', confidence: 0.6 })),
+      }));
+      assert.equal(listOpenPredictions(home, product).length, 3);
+    }
+    const stats = accuracy(home, {});
+    assert.deepEqual([stats.total, stats.open, stats.resolved], [12, 12, 0]);
+    assert.equal(stats.accuracy, null);
+  });
+});
