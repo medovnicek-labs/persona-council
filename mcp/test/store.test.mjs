@@ -271,3 +271,25 @@ describe('docs/PERSONAS.md (flywheel persona-journeys format)', () => {
     rmSync(join(proj, 'docs', 'personas'), { recursive: true, force: true });
   });
 });
+
+describe('founder cases', () => {
+  test('founder case: PERSONAS.md without a council dir lists 8 bohosluzby personas p1-marie to p8-hana', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'pc-fc1-'));
+    const proj = join(dir, 'bohosluzby');
+    mkdirSync(join(proj, 'docs'), { recursive: true });
+    const names = ['Marie', 'James', 'Jana', 'Petr', 'Eva', 'Karel', 'Ondrej', 'Hana'];
+    writeFileSync(join(proj, 'docs', 'PERSONAS.md'), '# PERSONAS.md\n\n' +
+      names.map((n, i) => `## P${i + 1} · ${n} — role\n\n- **Trigger:** x\n`).join('\n'));
+    const personas = loadPersonas({ home: join(dir, 'nohome'), projectDir: proj });
+    rmSync(dir, { recursive: true, force: true });
+    assert.equal(personas.length, 8);
+    assert.equal(personas[0].slug, 'p1-marie');
+    assert.equal(personas[7].slug, 'p8-hana');
+  });
+
+  test('founder case: the server marks Dusan real and Eva synthetic in the bundled ponkoid example', () => {
+    const opts = { home: DEFAULT_HOME, projectDir: null };
+    assert.equal(getPersona(opts, 'ponkoid', 'dusan-carpenter').realOrSynthetic, 'real');
+    assert.equal(getPersona(opts, 'ponkoid', 'eva-consumer').realOrSynthetic, 'synthetic');
+  });
+});
